@@ -1,0 +1,25 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('operasional_jalan', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('jadwal_id')->constrained('jadwal')->cascadeOnDelete();
+            $table->foreignId('kategori_id')->constrained('kategori_operasional_jalan')->restrictOnDelete();
+            $table->decimal('nominal', 12, 2);
+            $table->string('keperluan')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('operasional_jalan');
+    }
+};
