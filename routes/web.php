@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Livewire\Organisasi\Index as OrganisasiIndex;
+use App\Livewire\Operasional\Index as OperasionalIndex;
 
 Route::view('/', 'welcome');
 
@@ -15,6 +16,7 @@ Route::view('profile', 'profile')
 
 Route::middleware(['auth'])->group(function () {
         Route::get('/organisasi', OrganisasiIndex::class)->name('organisasi');
+        Route::get('/operasional', OperasionalIndex::class)->name('operasional');
 });
 /*Route::middleware(['auth'])->group(function () {
 
