@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class OperasionalJalan extends Model
 {
     //
+    use HasFactory;
+
     protected $table = "operasional_jalan";
 
     protected $fillable =[

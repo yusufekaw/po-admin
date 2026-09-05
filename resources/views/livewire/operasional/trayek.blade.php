@@ -53,7 +53,7 @@
                     <td class="p-2">{{ $t->layanan }}</td>
                     <td class="p-2">{{ $t->kelas }}</td>
                     <td class="p-2 space-x-2">
-                        <a href="{{ route('master-operasional.trayek.rute-tarif', $t->id) }}" class="text-green-600">Kelola Rute & Tarif</a>
+                        <a href="{{ route('operasional.trayek.detail', $t->id) }}" class="text-green-600">Kelola Rute & Tarif</a>
                         <button wire:click="edit({{ $t->id }})" class="text-blue-600">Edit</button>
                         <button wire:click="delete({{ $t->id }})" wire:confirm="Yakin hapus trayek ini? Rute & tarif terkait ikut terhapus." class="text-red-600">Hapus</button>
                     </td>
