@@ -20,7 +20,7 @@ class Jadwal extends Model
         'trayek_id',
         'armada_id',
         'tanggal',
-        'jamt',
+        'jam',
         'status',
     ];
 
