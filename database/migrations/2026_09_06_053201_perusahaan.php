@@ -6,21 +6,27 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
-        Schema::create('trayek', function (Blueprint $table) {
-            $table->id();
+        //
+        Schema::create('perusahaan', function (Blueprint $table) {
+            $table->ulid('id')->primary();
             $table->string('nama');
-            $table->string('asal');
-            $table->string('tujuan');
-            $table->string('jenis')->nullable();
-            $table->string('kelas')->nullable();
+            $table->text('alamat');
+            $table->string('telepon');
             $table->timestamps();
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
-        Schema::dropIfExists('trayek');
+        //
+        Schema::dropIfExists('perusahaan');
     }
 };

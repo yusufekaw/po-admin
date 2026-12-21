@@ -6,20 +6,28 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
+        //
         Schema::create('tarif', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('trayek_id')->constrained('trayek')->cascadeOnDelete();
-            $table->foreignId('rute_asal_id')->constrained('rute')->cascadeOnDelete();
-            $table->foreignId('rute_tujuan_id')->constrained('rute')->cascadeOnDelete();
+            $table->ulid('id')->primary();
+            $table->foreignUlid('trayek_id')->constrained('trayek')->onDelete('cascade');
+            $table->foreignUlid('asal')->constrained('rute')->onDelete('cascade');
+            $table->foreignUlid('tujuan')->constrained('rute')->onDelete('cascade');
             $table->decimal('harga', 12, 2);
             $table->timestamps();
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
+        //
         Schema::dropIfExists('tarif');
     }
 };

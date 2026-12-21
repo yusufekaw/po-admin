@@ -6,20 +6,29 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
+        //
         Schema::create('tiket', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('rit_id')->constrained('ritase')->cascadeOnDelete();
+            $table->ulid('id')->primary();
+            $table->foreignUlid('ritase_id')->constrained('ritase')->onDelete('cascade');
             $table->string('asal');
             $table->string('tujuan');
-            $table->decimal('tarif', 12, 2);
+            $table->decimal('harga', 12, 2);
+            $table->string('pembayaran');
             $table->timestamps();
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
+        //
         Schema::dropIfExists('tiket');
     }
 };

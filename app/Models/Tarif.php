@@ -2,21 +2,22 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\ScopedThroughPerusahaan;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Tarif extends Model
 {
-    //
-    use HasFactory;
+    use HasFactory, HasUlids, ScopedThroughPerusahaan;
 
     protected $table = 'tarif';
 
     protected $fillable = [
         'trayek_id',
-        'rute_asal_id',
-        'rute_tujuan_id',
+        'asal_id',
+        'tujuan_id',
         'harga',
     ];
 
@@ -27,18 +28,23 @@ class Tarif extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::scopeToPerusahaanVia('trayek');
+    }
+
     public function trayek(): BelongsTo
     {
         return $this->belongsTo(Trayek::class);
     }
 
-    public function ruteAsal(): BelongsTo
+    public function asalID(): BelongsTo
     {
-        return $this->belongsTo(Rute::class, 'rute_asal_id');
+        return $this->belongsTo(Rute::class, 'asal_id');
     }
 
-    public function ruteTujuan(): BelongsTo
+    public function tujuanID(): BelongsTo
     {
-        return $this->belongsTo(Rute::class, 'rute_tujuan_id');
+        return $this->belongsTo(Rute::class, 'tujuan_id');
     }
 }

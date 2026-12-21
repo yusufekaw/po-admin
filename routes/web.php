@@ -8,7 +8,7 @@ use App\Livewire\Operasional\TrayekDetail as TrayekDetail;
 Route::view('/', 'welcome');
 
 Route::view('dashboard', 'dashboard')
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth'])
     ->name('dashboard');
 
 Route::view('profile', 'profile')

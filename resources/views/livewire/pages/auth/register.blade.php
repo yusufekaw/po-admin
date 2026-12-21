@@ -1,6 +1,12 @@
 <?php
 
 use App\Models\User;
+//
+use App\Models\Perusahaan;
+use App\Models\Divisi;
+use App\Models\Jabatan;
+use App\Models\Sdm;
+
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -40,9 +46,31 @@ new #[Layout('layouts.guest')] class extends Component
     <form wire:submit="register">
         <!-- Name -->
         <div>
-            <x-input-label for="name" :value="__('Name')" />
+            <x-input-label for="name" :value="__('Name Pemilik')" />
             <x-text-input wire:model="name" id="name" class="block mt-1 w-full" type="text" name="name" required autofocus autocomplete="name" />
             <x-input-error :messages="$errors->get('name')" class="mt-2" />
+        </div>
+
+        <!-- Nama Perusahaan -->
+        <div class="mt-4">
+            <x-input-label for="perusahaan_nama" :value="__('Nama Perusahaan')"/>
+            <x-text-input wire:model="perusahaan_nama" id="perusahaan_nama" class="block mt-1 w-full" type="text" name="perusahaan_nama" required autofocus/>
+            <x-input-error :messages="$errors->get('perusahaan_nama')" class="mt-2" />
+        </div>
+
+        <!-- Alamat Perusahaan -->
+        <div class="mt-4">
+            <x-input-label for="perusahaan_alamat" :value="__('Alamat Perusahaan')" />
+            <textarea wire:model="perusahaan_alamat" id="perusahaan_alamat" name="perusahaan_alamat" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm"></textarea>
+            <x-input-error :messages="$errors->get('perusahaan_alamat')" class="mt-2"
+            />
+        </div>
+
+        <!-- Telepon Perusahaan -->
+        <div class="mt-4">
+            <x-input-label for="perusahaan_telepon" :value="__('Telepon Perusahaan')" />
+            <x-text-input wire:model="perusahaan_telepon" id="perusahaan_telepon" class="block mt-1 w-full" type="text" name="perusahaan_telepon" />
+            <x-input-error :messages="$errors->get('perusahaan_telepon')" class="mt-2" />
         </div>
 
         <!-- Email Address -->

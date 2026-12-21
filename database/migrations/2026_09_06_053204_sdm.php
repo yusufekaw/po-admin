@@ -6,20 +6,26 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
+        //
         Schema::create('sdm', function (Blueprint $table) {
-            $table->id();
-            $table->string('nik')->unique();
+            $table->ulid('id')->primary();
+            $table->foreignUlid('jabatan_id')->constrained('jabatan')->onDelete('cascade');
             $table->string('nama');
-            $table->string('divisi')->nullable();
-            $table->string('jabatan')->nullable();
             $table->timestamps();
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
+        //
         Schema::dropIfExists('sdm');
     }
 };

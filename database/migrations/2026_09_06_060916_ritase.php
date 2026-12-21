@@ -11,8 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('krus', function (Blueprint $table) {
-            $table->id();
+        //
+        Schema::create('ritase', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('jadwal_id')->constrained('jadwal')->onDelete('cascade');
+            $table->integer('rit');
+            $table->decimal('pemasukan', 12, 2)->default(0);
             $table->timestamps();
         });
     }
@@ -22,6 +26,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('krus');
+        //
+        Schema::dropIfExists('ritase');
     }
 };

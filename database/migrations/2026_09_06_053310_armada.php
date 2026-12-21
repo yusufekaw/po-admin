@@ -6,18 +6,27 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
+        //
         Schema::create('armada', function (Blueprint $table) {
-            $table->id();
-            $table->string('kode')->unique();
+            $table->ulid('id')->primary();
+            $table->foreignUlid('perusahaan_id')->constrained('perusahaan')->onDelete('cascade');
+            $table->string('kode');
             $table->string('nopol')->unique();
             $table->timestamps();
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
+        //
         Schema::dropIfExists('armada');
     }
 };

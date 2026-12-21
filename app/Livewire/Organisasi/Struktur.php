@@ -117,8 +117,10 @@ class Struktur extends Component
 
     public function render()
     {
+        $divisi = Divisi::query()->whereBelongsTo(auth()->user()->perusahaan)->orderBy('nama')->paginate(10);
+
         return view('livewire.organisasi.struktur', [
-            'divisis' => Divisi::orderBy('nama')->get(),
+            'divisis' => $divisi,//Divisi::orderBy('nama')->get(),
             'jabatans' => Jabatan::with('divisi')->orderBy('nama')->paginate(10),
         ]);
         //return view('livewire.organisasi.struktur');

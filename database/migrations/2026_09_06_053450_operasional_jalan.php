@@ -6,20 +6,28 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
+        //
         Schema::create('operasional_jalan', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('jadwal_id')->constrained('jadwal')->cascadeOnDelete();
-            $table->foreignId('kategori_id')->constrained('kategori_operasional_jalan')->restrictOnDelete();
+            $table->ulid('id')->primary();
+            $table->foreignUlid('jadwal_id')->constrained('jadwal')->onDelete('cascade');
+            $table->foreignUlid('kategori_id')->constrained('kategori_operasional_jalan')->onDelete('cascade');
             $table->decimal('nominal', 12, 2);
-            $table->string('keperluan')->nullable();
+            $table->text('keperluan')->nullable();
             $table->timestamps();
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
+        //
         Schema::dropIfExists('operasional_jalan');
     }
 };

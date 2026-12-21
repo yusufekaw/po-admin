@@ -2,29 +2,26 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\BelongsToPerusahaan;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Divisi extends Model
 {
-    //
-    use HasFactory;
- 
+    use HasFactory, HasUlids, BelongsToPerusahaan;
+
     protected $table = 'divisi';
- 
+
     protected $fillable = [
+        'perusahaan_id',
         'nama',
     ];
- 
+
     public function jabatan(): HasMany
     {
         return $this->hasMany(Jabatan::class);
-    }
-
-    public function sdm(): HasMany
-    {
-        return $this->hasMany(SDM::class);
     }
 
 }

@@ -6,19 +6,26 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
+        //
         Schema::create('jabatan', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('divisi_id')->constrained('divisi')->cascadeOnDelete();
+            $table->ulid('id')->primary();
+            $table->foreignUlid('divisi_id')->constrained('divisi')->onDelete('cascade');
             $table->string('nama');
-            $table->unique(['divisi_id', 'nama']);
             $table->timestamps();
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
+        //
         Schema::dropIfExists('jabatan');
     }
 };

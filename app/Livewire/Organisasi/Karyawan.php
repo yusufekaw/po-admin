@@ -178,8 +178,12 @@ class Karyawan extends Component
 
     public function render()
     {
+        /*$divisi = Divisi::query()
+            ->whereBelongsTo(auth()->user()->perusahaan)
+            ->orderBy('nama')
+            ->paginate(10);*/
         return view('livewire.organisasi.karyawan', [
-            'sdmList' => Sdm::with(['divisi', 'jabatan', 'user'])->orderBy('nama')->paginate(10),
+            'sdmList' => Sdm::with(['jabatan', 'user'])->orderBy('nama')->paginate(10),
             'divisis' => Divisi::orderBy('nama')->get(),
             'jabatans' => $this->divisi_id
                 ? Jabatan::where('divisi_id', $this->divisi_id)->orderBy('nama')->get()

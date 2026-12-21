@@ -11,8 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('operasional_jalans', function (Blueprint $table) {
-            $table->id();
+        //
+        Schema::create('divisi', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->foreignUlid('perusahaan_id')->constrained('perusahaan')->onDelete('cascade');
+            $table->string('nama');
             $table->timestamps();
         });
     }
@@ -22,6 +25,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('operasional_jalans');
+        //
+        Schema::dropIfExists('divisi');
     }
 };

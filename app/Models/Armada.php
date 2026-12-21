@@ -2,18 +2,20 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\BelongsToPerusahaan;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Armada extends Model
 {
-    //
-    use HasFactory;
+    use HasFactory, HasUlids, BelongsToPerusahaan;
 
     protected $table = 'armada';
-    
+
     protected $fillable = [
+        'perusahaan_id',
         'kode',
         'nopol',
     ];
@@ -22,5 +24,4 @@ class Armada extends Model
     {
         return $this->hasMany(Jadwal::class);
     }
-
 }
