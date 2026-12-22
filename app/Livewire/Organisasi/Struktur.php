@@ -7,6 +7,8 @@ use App\Models\Divisi;
 use App\Models\Jabatan;
 use Livewire\WithPagination;
 
+//use Illuminate\Support\Facades\Auth;
+
 class Struktur extends Component
 {
     use WithPagination;
@@ -19,6 +21,16 @@ class Struktur extends Component
     public string $nama_jabatan = '';
     public ?int $jabatan_divisi_id = null;
     public ?int $editJabatanId = null;
+
+    public string $perusahaanId = '';
+
+    public function mount()
+    {
+        /** @var User|null $user */
+        $user = user()->load('sdm.jabatan.divisi');
+
+        $this->perusahaanId = $user?->sdm?->jabatan?->divisi?->perusahaan_id;
+    }
 
     protected function rulesDivisi(): array
     {
@@ -40,10 +52,14 @@ class Struktur extends Component
     public function saveDivisi()
     {
         $this->validate($this->rulesDivisi(), [], ['nama_divisi' => 'nama divisi']);
+        //$perusahaanID = "";
 
         Divisi::updateOrCreate(
             ['id' => $this->editDivisiId],
-            ['nama' => $this->nama_divisi]
+            [
+                'perusahaan_id' => $this->perusahaanId,
+                'nama' => $this->nama_divisi
+            ]
         );
 
         $this->reset(['nama_divisi', 'editDivisiId']);
@@ -117,7 +133,9 @@ class Struktur extends Component
 
     public function render()
     {
-        $divisi = Divisi::query()->whereBelongsTo(auth()->user()->perusahaan)->orderBy('nama')->paginate(10);
+        $divisi = Divisi::orderBy('nama')->paginate(10);
+
+        //$namaPerusahaan = $user->sdm->jabatan->divisi->perusahaan->nama;
 
         return view('livewire.organisasi.struktur', [
             'divisis' => $divisi,//Divisi::orderBy('nama')->get(),
