@@ -13,10 +13,11 @@
 
     <div class="min-h-screen">
         {{-- nanti bisa ditambah navbar/sidebar di sini --}}
-        <nav class="flex gap-4 mb-6 border-b pb-3">
+        {{--
+            <nav class="flex gap-4 mb-6 border-b pb-3">
             <a href="{{ route('organisasi') }}" class="text-blue-600">Master Office</a>
             <a href="{{ route('operasional') }}" class="text-blue-600">Master Operasional</a>
-        </nav>
+        </nav>--}}
         <main class="p-6">
             {{ $slot }}
         </main>

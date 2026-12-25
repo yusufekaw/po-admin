@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use App\Models\Concerns\ScopedThroughPerusahaan;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -14,10 +14,7 @@ class Kru extends Model
 
     protected $table = 'kru';
 
-    protected $fillable = [
-        'jadwal_id',
-        'sdm_id',
-    ];
+    protected $fillable = ['jadwal_id', 'sdm_id'];
 
     protected static function booted(): void
     {

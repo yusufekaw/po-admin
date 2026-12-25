@@ -1,72 +1,56 @@
 <?php
+// app/Livewire/Organisasi/Struktur.php
 
 namespace App\Livewire\Organisasi;
 
-use Livewire\Component;
 use App\Models\Divisi;
 use App\Models\Jabatan;
+use App\Models\Sdm as SdmModel;
+use Livewire\Component;
 use Livewire\WithPagination;
-
-//use Illuminate\Support\Facades\Auth;
 
 class Struktur extends Component
 {
     use WithPagination;
 
-    // Form Divisi
     public string $nama_divisi = '';
-    public ?int $editDivisiId = null;
+    public ?string $editDivisiId = null;
 
-    // Form Jabatan
     public string $nama_jabatan = '';
-    public ?int $jabatan_divisi_id = null;
-    public ?int $editJabatanId = null;
-
-    public string $perusahaanId = '';
-
-    public function mount()
-    {
-        /** @var User|null $user */
-        $user = user()->load('sdm.jabatan.divisi');
-
-        $this->perusahaanId = $user?->sdm?->jabatan?->divisi?->perusahaan_id;
-    }
-
-    protected function rulesDivisi(): array
-    {
-        return [
-            'nama_divisi' => 'required|string|max:100|unique:divisi,nama,' . $this->editDivisiId,
-        ];
-    }
-
-    protected function rulesJabatan(): array
-    {
-        return [
-            'nama_jabatan' => 'required|string|max:100',
-            'jabatan_divisi_id' => 'required|exists:divisi,id',
-        ];
-    }
+    public ?string $jabatan_divisi_id = null;
+    public ?string $editJabatanId = null;
 
     // ---- DIVISI ----
 
     public function saveDivisi()
     {
-        $this->validate($this->rulesDivisi(), [], ['nama_divisi' => 'nama divisi']);
-        //$perusahaanID = "";
-
-        Divisi::updateOrCreate(
-            ['id' => $this->editDivisiId],
-            [
-                'perusahaan_id' => $this->perusahaanId,
-                'nama' => $this->nama_divisi
-            ]
+        $this->validate(
+            ['nama_divisi' => 'required|string|max:100'],
+            [],
+            ['nama_divisi' => 'nama divisi']
         );
+
+        // query Divisi sudah otomatis terfilter perusahaan user yang login
+        $duplikat = Divisi::where('nama', $this->nama_divisi)
+            ->when($this->editDivisiId, fn ($q) => $q->whereKeyNot($this->editDivisiId))
+            ->exists();
+
+        if ($duplikat) {
+            $this->addError('nama_divisi', 'Nama divisi sudah ada.');
+            return;
+        }
+
+        if ($this->editDivisiId) {
+            Divisi::findOrFail($this->editDivisiId)->update(['nama' => $this->nama_divisi]);
+        } else {
+            Divisi::create(['nama' => $this->nama_divisi]);
+        }
 
         $this->reset(['nama_divisi', 'editDivisiId']);
         session()->flash('success', 'Divisi berhasil disimpan.');
     }
 
-    public function editDivisi(int $id)
+    public function editDivisi(string $id)
     {
         $divisi = Divisi::findOrFail($id);
         $this->editDivisiId = $divisi->id;
@@ -78,12 +62,12 @@ class Struktur extends Component
         $this->reset(['nama_divisi', 'editDivisiId']);
     }
 
-    public function deleteDivisi(int $id)
+    public function deleteDivisi(string $id)
     {
         $divisi = Divisi::findOrFail($id);
 
-        if ($divisi->jabatan()->exists()) {
-            session()->flash('error', 'Divisi tidak bisa dihapus karena masih punya jabatan.');
+        if ($divisi->jabatans()->exists() || SdmModel::where('divisi_id', $divisi->id)->exists()) {
+            session()->flash('error', 'Divisi tidak bisa dihapus karena masih punya jabatan atau SDM.');
             return;
         }
 
@@ -95,26 +79,46 @@ class Struktur extends Component
 
     public function saveJabatan()
     {
-        $this->validate($this->rulesJabatan(), [], [
+        $this->validate([
+            'nama_jabatan' => 'required|string|max:100',
+            'jabatan_divisi_id' => 'required',
+        ], [], [
             'nama_jabatan' => 'nama jabatan',
             'jabatan_divisi_id' => 'divisi',
         ]);
 
-        Jabatan::updateOrCreate(
-            ['id' => $this->editJabatanId],
-            [
+        // findOrFail lewat model Divisi yang ter-scope: divisi milik perusahaan lain otomatis 404
+        $divisi = Divisi::findOrFail($this->jabatan_divisi_id);
+
+        $duplikat = Jabatan::where('divisi_id', $divisi->id)
+            ->where('nama', $this->nama_jabatan)
+            ->when($this->editJabatanId, fn ($q) => $q->whereKeyNot($this->editJabatanId))
+            ->exists();
+
+        if ($duplikat) {
+            $this->addError('nama_jabatan', 'Jabatan ini sudah ada di divisi tersebut.');
+            return;
+        }
+
+        if ($this->editJabatanId) {
+            $this->jabatanMilikPerusahaan($this->editJabatanId)->update([
                 'nama' => $this->nama_jabatan,
-                'divisi_id' => $this->jabatan_divisi_id,
-            ]
-        );
+                'divisi_id' => $divisi->id,
+            ]);
+        } else {
+            Jabatan::create([
+                'nama' => $this->nama_jabatan,
+                'divisi_id' => $divisi->id,
+            ]);
+        }
 
         $this->reset(['nama_jabatan', 'jabatan_divisi_id', 'editJabatanId']);
         session()->flash('success', 'Jabatan berhasil disimpan.');
     }
 
-    public function editJabatan(int $id)
+    public function editJabatan(string $id)
     {
-        $jabatan = Jabatan::findOrFail($id);
+        $jabatan = $this->jabatanMilikPerusahaan($id);
         $this->editJabatanId = $jabatan->id;
         $this->nama_jabatan = $jabatan->nama;
         $this->jabatan_divisi_id = $jabatan->divisi_id;
@@ -125,22 +129,32 @@ class Struktur extends Component
         $this->reset(['nama_jabatan', 'jabatan_divisi_id', 'editJabatanId']);
     }
 
-    public function deleteJabatan(int $id)
+    public function deleteJabatan(string $id)
     {
-        Jabatan::findOrFail($id)->delete();
+        $jabatan = $this->jabatanMilikPerusahaan($id);
+
+        if (SdmModel::where('jabatan_id', $jabatan->id)->exists()) {
+            session()->flash('error', 'Jabatan tidak bisa dihapus karena masih dipakai SDM.');
+            return;
+        }
+
+        $jabatan->delete();
         session()->flash('success', 'Jabatan berhasil dihapus.');
+    }
+
+    // Jabatan tidak punya perusahaan_id, jadi dipastikan lewat divisinya
+    protected function jabatanMilikPerusahaan(string $id): Jabatan
+    {
+        return Jabatan::whereHas('divisi')->findOrFail($id);
     }
 
     public function render()
     {
-        $divisi = Divisi::orderBy('nama')->paginate(10);
-
-        //$namaPerusahaan = $user->sdm->jabatan->divisi->perusahaan->nama;
-
         return view('livewire.organisasi.struktur', [
-            'divisis' => $divisi,//Divisi::orderBy('nama')->get(),
-            'jabatans' => Jabatan::with('divisi')->orderBy('nama')->paginate(10),
+            //'divisis' => Divisi::whereNot('nama', 'Owner')->orderBy('nama')->get(),
+            //'jabatans' => Jabatan::with('divisi')->whereHas('divisi')->orderBy('nama')->paginate(10),
+            'divisis' => Divisi::bukanOwner()->orderBy('nama')->get(),
+            'jabatans' => Jabatan::bukanOwner()->with('divisi')->orderBy('nama')->paginate(10),
         ]);
-        //return view('livewire.organisasi.struktur');
     }
 }

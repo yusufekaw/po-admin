@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToPerusahaan;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -14,17 +14,11 @@ class Trayek extends Model
 
     protected $table = 'trayek';
 
-    protected $fillable = [
-        'perusahaan_id',
-        'asal',
-        'tujuan',
-        'layanan',
-        'kelas',
-    ];
+    protected $fillable = ['perusahaan_id', 'asal', 'tujuan', 'layanan', 'kelas'];
 
     public function rute(): HasMany
     {
-        return $this->hasMany(Rute::class);
+        return $this->hasMany(Rute::class)->orderBy('no_urut');
     }
 
     public function tarif(): HasMany

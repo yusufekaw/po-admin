@@ -8,9 +8,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Untuk model yang punya kolom perusahaan_id langsung (Divisi, Sdm, Armada,
- * Trayek, KategoriOperasionalJalan). Otomatis filter query sesuai perusahaan
- * user yang login, dan otomatis isi perusahaan_id saat record baru dibuat.
+ * Untuk model yang punya kolom perusahaan_id langsung (Divisi, Armada, Trayek,
+ * KategoriOperasionalJalan). Otomatis filter query sesuai perusahaan user yang
+ * login, dan otomatis isi perusahaan_id saat record baru dibuat (kalau ada
+ * user login; saat register, isi perusahaan_id secara eksplisit).
  */
 trait BelongsToPerusahaan
 {

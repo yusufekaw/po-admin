@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use App\Models\Concerns\ScopedThroughPerusahaan;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -14,14 +14,8 @@ class Setor extends Model
 
     protected $table = 'setor';
 
-    protected $fillable = [
-        'jadwal_id',
-        'penerima_id',
-        'tanggal',
-        'pemasukan',
-        'pengeluaran',
-        'total',
-    ];
+    // penerima = FK ke sdm.id (admin kasir yang menerima setoran)
+    protected $fillable = ['jadwal_id', 'penerima', 'tanggal', 'pemasukan', 'pengeluaran', 'total'];
 
     protected function casts(): array
     {
@@ -43,8 +37,9 @@ class Setor extends Model
         return $this->belongsTo(Jadwal::class);
     }
 
-    public function setor(): BelongsTo
+    // nama relasi bukan "penerima" supaya tidak bentrok dengan kolom penerima
+    public function sdmPenerima(): BelongsTo
     {
-        return $this->belongsTo(Setor::class);
+        return $this->belongsTo(Sdm::class, 'penerima');
     }
 }

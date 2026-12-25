@@ -3,33 +3,29 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Notifications\Notifiable;
-
+use Illuminate\Support\Facades\DB;
 
 class User extends Authenticatable
 {
     use HasFactory, HasUlids, Notifiable;
 
-    protected $fillable = [
-        'sdm_id',
-        'email',
-        'password',
-        'role',
-    ];
+    protected $fillable = ['sdm_id', 'email', 'password', 'role'];
 
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
+    protected $hidden = ['password', 'remember_token'];
+
+    private ?string $perusahaanIdCache = null;
+
+    private bool $perusahaanIdResolved = false;
 
     protected function casts(): array
     {
         return [
-            //'email_verified_at' => 'datetime',
+            'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
@@ -39,28 +35,27 @@ class User extends Authenticatable
         return $this->belongsTo(Sdm::class);
     }
 
-    public function getPerusahaanID(): ?string
-    {
-        $sdm = $this->sdm()->with('jabatan.divisi')->first();
-
-        return $sdm?->jabatan?->divisi?->perusahaan_id;
-    }
-
     /**
-     * Perusahaan yang "dibawa" user ini, didapat dari sdm.perusahaan_id.
-     * Superuser (lintas perusahaan) mengembalikan null, artinya semua
-     * global scope perusahaan di model lain otomatis tidak membatasi apa pun.
+     * Perusahaan milik user ini: sdm -> jabatan -> divisi -> perusahaan.
+     *
+     * Sengaja pakai query builder (DB::table), BUKAN relasi Eloquent. Model
+     * Sdm/Jabatan/Divisi punya global scope yang memanggil accessor ini; kalau
+     * accessor ini ikut memuat model-model itu, terjadi rekursi tak berujung.
+     * Hasil di-cache per instance supaya tidak query ulang di tiap scope.
      */
-    /*protected function perusahaanId(): Attribute
+    protected function perusahaanId(): Attribute
     {
         return Attribute::get(function () {
-            return $this->sdm()->jabatan()->divisi()->perusahaan_id;
+            if (! $this->perusahaanIdResolved) {
+                $this->perusahaanIdCache = DB::table('sdm')
+                    ->join('jabatan', 'jabatan.id', '=', 'sdm.jabatan_id')
+                    ->join('divisi', 'divisi.id', '=', 'jabatan.divisi_id')
+                    ->where('sdm.id', $this->sdm_id)
+                    ->value('divisi.perusahaan_id');
+                $this->perusahaanIdResolved = true;
+            }
+
+            return $this->perusahaanIdCache;
         });
-    }*/
-
-    public function getPerusahaanAttribute()
-    {
-        return $this->sdm?->jabatan?->divisi?->perusahaan;
     }
-
 }
