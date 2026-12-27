@@ -30,12 +30,12 @@
         </thead>
         <tbody>
             @forelse ($armadas as $a)
-                <tr class="border-t">
+                <tr class="border-t" wire:key="armada-{{ $a->id }}">
                     <td class="p-2">{{ $a->kode }}</td>
                     <td class="p-2">{{ $a->nopol }}</td>
                     <td class="p-2 space-x-2">
-                        <button wire:click="edit({{ $a->id }})" class="text-blue-600">Edit</button>
-                        <button wire:click="delete({{ $a->id }})" wire:confirm="Yakin hapus armada ini?" class="text-red-600">Hapus</button>
+                        <button wire:click="edit('{{ $a->id }}')" class="text-blue-600">Edit</button>
+                        <button wire:click="delete('{{ $a->id }}')" wire:confirm="Yakin hapus armada ini?" class="text-red-600">Hapus</button>
                     </td>
                 </tr>
             @empty

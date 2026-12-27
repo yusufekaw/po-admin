@@ -10,17 +10,15 @@ class Trayek extends Component
 {
     use WithPagination;
 
-    public string $nama = '';
     public string $asal = '';
     public string $tujuan = '';
     public string $layanan = '';
     public string $kelas = '';
-    public ?int $editId = null;
+    public ?string $editId = null;
 
     protected function rules(): array
     {
         return [
-            'nama' => 'required|string|max:100',
             'asal' => 'required|string|max:100',
             'tujuan' => 'required|string|max:100',
             'layanan' => 'required|string|max:100',
@@ -31,24 +29,23 @@ class Trayek extends Component
     public function save()
     {
         $this->validate($this->rules(), [], [
-            'nama' => 'nama trayek', 'asal' => 'asal', 'tujuan' => 'tujuan',
+            'asal' => 'asal', 'tujuan' => 'tujuan',
             'layanan' => 'layanan', 'kelas' => 'kelas',
         ]);
 
         TrayekModel::updateOrCreate(
             ['id' => $this->editId],
-            $this->only(['nama', 'asal', 'tujuan', 'layanan', 'kelas'])
+            $this->only(['asal', 'tujuan', 'layanan', 'kelas'])
         );
 
-        $this->reset(['nama', 'asal', 'tujuan', 'layanan', 'kelas', 'editId']);
+        $this->reset(['asal', 'tujuan', 'layanan', 'kelas', 'editId']);
         session()->flash('success', 'Trayek berhasil disimpan.');
     }
 
-    public function edit(int $id)
+    public function edit(string $id)
     {
         $t = TrayekModel::findOrFail($id);
         $this->editId = $t->id;
-        $this->nama = $t->nama;
         $this->asal = $t->asal;
         $this->tujuan = $t->tujuan;
         $this->layanan = $t->layanan;
@@ -57,10 +54,10 @@ class Trayek extends Component
 
     public function cancelEdit()
     {
-        $this->reset(['nama', 'asal', 'tujuan', 'layanan', 'kelas', 'editId']);
+        $this->reset(['asal', 'tujuan', 'layanan', 'kelas', 'editId']);
     }
 
-    public function delete(int $id)
+    public function delete(string $id)
     {
         TrayekModel::findOrFail($id)->delete();
         session()->flash('success', 'Trayek berhasil dihapus.');
@@ -69,7 +66,7 @@ class Trayek extends Component
     public function render()
     {
         return view('livewire.operasional.trayek', [
-            'trayeks' => TrayekModel::orderBy('nama')->paginate(10),
+            'trayeks' => TrayekModel::orderBy('layanan')->paginate(10),
         ]);
     }
 }

@@ -12,7 +12,7 @@ class KategoriOperasionalJalan extends Component
     use WithPagination;
 
     public string $nama = '';
-    public ?int $editId = null;
+    public ?string $editId = null;
 
     protected function rules(): array
     {
@@ -29,7 +29,7 @@ class KategoriOperasionalJalan extends Component
         session()->flash('success', 'Kategori berhasil disimpan.');
     }
 
-    public function edit(int $id)
+    public function edit(string $id)
     {
         $k = KategoriModel::findOrFail($id);
         $this->editId = $k->id;
@@ -41,7 +41,7 @@ class KategoriOperasionalJalan extends Component
         $this->reset(['nama', 'editId']);
     }
 
-    public function delete(int $id)
+    public function delete(string $id)
     {
         KategoriModel::findOrFail($id)->delete();
         session()->flash('success', 'Kategori berhasil dihapus.');

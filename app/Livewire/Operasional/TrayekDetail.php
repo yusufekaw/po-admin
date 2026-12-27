@@ -14,15 +14,15 @@ class TrayekDetail extends Component
     // Form Rute
     public string $lokasi = '';
     public ?int $no_urut = null;
-    public ?int $editRuteId = null;
+    public ?string $editRuteId = null;
 
     // Modal Tarif
     public bool $showTarifModal = false;
-    public ?int $tarifAsalId = null;
-    public ?int $tarifTujuanId = null;
+    public ?string $tarifAsalId = null;
+    public ?string $tarifTujuanId = null;
     public string $tarifAsalNama = '';
     public string $tarifTujuanNama = '';
-    public ?int $editTarifId = null;
+    public ?string $editTarifId = null;
     public string $harga = '';
 
     public function mount(Trayek $trayek)
@@ -57,7 +57,7 @@ class TrayekDetail extends Component
         session()->flash('success', 'Rute berhasil disimpan.');
     }
 
-    public function editRute(int $id)
+    public function editRute(string $id)
     {
         $rute = Rute::findOrFail($id);
         $this->editRuteId = $rute->id;
@@ -70,7 +70,7 @@ class TrayekDetail extends Component
         $this->reset(['lokasi', 'no_urut', 'editRuteId']);
     }
 
-    public function deleteRute(int $id)
+    public function deleteRute(string $id)
     {
         // cek dulu apakah rute ini dipakai di tabel tarif
         $dipakai = Tarif::where('rute_asal_id', $id)->orWhere('rute_tujuan_id', $id)->exists();
@@ -86,7 +86,7 @@ class TrayekDetail extends Component
 
     // ---- TARIF (via matriks) ----
 
-    public function openTarifModal(int $asalId, int $tujuanId)
+    public function openTarifModal(string $asalId, string $tujuanId)
     {
         // Normalisasi: rute dengan no_urut lebih kecil selalu jadi "asal" di database,
         // supaya 1 pasangan rute hanya punya 1 baris tarif (berlaku 2 arah).
@@ -102,8 +102,8 @@ class TrayekDetail extends Component
         $this->tarifAsalNama = $ruteA->lokasi;
         $this->tarifTujuanNama = $ruteB->lokasi;
 
-        $existing = Tarif::where('rute_asal_id', $ruteA->id)
-            ->where('rute_tujuan_id', $ruteB->id)
+        $existing = Tarif::where('asal', $ruteA->id)
+            ->where('id', $ruteB->id)
             ->first();
 
         $this->editTarifId = $existing?->id;
@@ -122,8 +122,8 @@ class TrayekDetail extends Component
             ['id' => $this->editTarifId],
             [
                 'trayek_id' => $this->trayek->id,
-                'rute_asal_id' => $this->tarifAsalId,
-                'rute_tujuan_id' => $this->tarifTujuanId,
+                'asal' => $this->tarifAsalId,
+                'tujuan' => $this->tarifTujuanId,
                 'harga' => $this->harga,
             ]
         );
@@ -155,10 +155,10 @@ class TrayekDetail extends Component
         $rutes = Rute::where('trayek_id', $this->trayek->id)->orderBy('no_urut')->get();
 
         // Ambil semua tarif untuk trayek ini, index by "asalId-tujuanId" biar gampang dicari di view
-        $tarifs = Tarif::whereIn('rute_asal_id', $rutes->pluck('id'))
-            ->whereIn('rute_tujuan_id', $rutes->pluck('id'))
+        $tarifs = Tarif::whereIn('asal', $rutes->pluck('id'))
+            ->whereIn('tujuan', $rutes->pluck('id'))
             ->get()
-            ->keyBy(fn ($t) => $t->rute_asal_id . '-' . $t->rute_tujuan_id);
+            ->keyBy(fn ($t) => $t->asal . '-' . $t->tujuan);
 
         return view('livewire.operasional.trayek-detail', [
             'rutes' => $rutes,

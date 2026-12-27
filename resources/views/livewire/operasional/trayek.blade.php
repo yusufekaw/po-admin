@@ -6,10 +6,6 @@
         <h3 class="font-semibold mb-3">{{ $editId ? 'Edit Trayek' : 'Tambah Trayek' }}</h3>
         <form wire:submit="save" class="grid grid-cols-2 md:grid-cols-5 gap-2 items-start">
             <div>
-                <input type="text" wire:model="nama" placeholder="Nama Trayek" class="border rounded px-3 py-2 w-full">
-                @error('nama') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-            </div>
-            <div>
                 <input type="text" wire:model="asal" placeholder="Asal" class="border rounded px-3 py-2 w-full">
                 @error('asal') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
             </div>
@@ -36,7 +32,6 @@
     <table class="w-full border text-sm">
         <thead>
             <tr class="bg-gray-100">
-                <th class="p-2 text-left">Nama</th>
                 <th class="p-2 text-left">Asal</th>
                 <th class="p-2 text-left">Tujuan</th>
                 <th class="p-2 text-left">Layanan</th>
@@ -47,15 +42,14 @@
         <tbody>
             @forelse ($trayeks as $t)
                 <tr class="border-t">
-                    <td class="p-2">{{ $t->nama }}</td>
                     <td class="p-2">{{ $t->asal }}</td>
                     <td class="p-2">{{ $t->tujuan }}</td>
                     <td class="p-2">{{ $t->layanan }}</td>
                     <td class="p-2">{{ $t->kelas }}</td>
                     <td class="p-2 space-x-2">
                         <a href="{{ route('operasional.trayek.detail', $t->id) }}" class="text-green-600">Kelola Rute & Tarif</a>
-                        <button wire:click="edit({{ $t->id }})" class="text-blue-600">Edit</button>
-                        <button wire:click="delete({{ $t->id }})" wire:confirm="Yakin hapus trayek ini? Rute & tarif terkait ikut terhapus." class="text-red-600">Hapus</button>
+                        <button wire:click="edit('{{ $t->id }}')" class="text-blue-600">Edit</button>
+                        <button wire:click="delete('{{ $t->id }}')" wire:confirm="Yakin hapus trayek ini? Rute & tarif terkait ikut terhapus." class="text-red-600">Hapus</button>
                     </td>
                 </tr>
             @empty

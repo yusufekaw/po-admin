@@ -23,8 +23,8 @@
                 <tr class="border-t">
                     <td class="p-2">{{ $k->nama }}</td>
                     <td class="p-2 space-x-2">
-                        <button wire:click="edit({{ $k->id }})" class="text-blue-600">Edit</button>
-                        <button wire:click="delete({{ $k->id }})" wire:confirm="Yakin hapus kategori ini?" class="text-red-600">Hapus</button>
+                        <button wire:click="edit('{{ $k->id }}')" class="text-blue-600">Edit</button>
+<button wire:click="delete('{{ $k->id }}')" wire:confirm="Yakin hapus kategori ini?" class="text-red-600">Hapus</button>
                     </td>
                 </tr>
             @empty

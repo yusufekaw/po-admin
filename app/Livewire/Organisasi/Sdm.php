@@ -89,6 +89,7 @@ class Sdm extends Component
     public function delete(string $id)
     {
         $sdm = SdmModel::findOrFail($id);
+        //$user = 
 
         if ($sdm->user()->exists()) {
             session()->flash('error', 'SDM ini sudah punya akun user, tidak bisa dihapus.');
@@ -176,20 +177,6 @@ class Sdm extends Component
     public function render()
     {
         return view('livewire.organisasi.sdm', [
-            //'sdmList' => SdmModel::with(['divisi', 'jabatan'])->orderBy('nama')->paginate(10),
-            /*'sdmList' => SdmModel::with('jabatan.divisi')
-                        ->whereKeyNot(auth()->user()->sdm_id)   // poin 2
-                        ->orderBy('nama')
-                        ->paginate(10),*/
-            /*'sdmList' => SdmModel::with(['jabatan.divisi', 'user'])
-                        ->whereKeyNot(auth()->user()->sdm_id)
-                        ->orderBy('nama')
-                        ->paginate(10),
-            'divisis' => Divisi::whereNot('nama', 'Owner')->orderBy('nama')->get(),
-            'jabatans' => $this->divisi_id
-                ? Jabatan::where('divisi_id', $this->divisi_id)->whereHas('divisi')->orderBy('nama')->get()
-                : collect(),*/
-            // render()
             'sdmList' => SdmModel::bukanOwner()
                         ->with(['jabatan.divisi', 'user'])
                         ->whereKeyNot(auth()->user()->sdm_id)

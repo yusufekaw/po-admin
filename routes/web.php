@@ -2,7 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Livewire\Organisasi\Index as OrganisasiIndex;
-//use App\Livewire\Operasional\TrayekDetail as TrayekDetail;
+use App\Livewire\Operasional\Index as OperasionalIndex;
+use App\Livewire\Operasional\TrayekDetail as TrayekDetail;
 
 Route::view('/', 'welcome');
 
@@ -17,6 +18,8 @@ Route::view('profile', 'profile')
 // routes/web.php
 Route::middleware(['auth'])->group(function () {
     Route::get('/organisasi', OrganisasiIndex::class)->name('organisasi');
+    Route::get('/operasional', OperasionalIndex::class)->name('operasional');
+    Route::get('/operasional/trayek/{trayek}/detail', TrayekDetail::class)->name('operasional.trayek.detail');
 });
 
 /*

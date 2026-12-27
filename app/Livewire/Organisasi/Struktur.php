@@ -41,7 +41,7 @@ class Struktur extends Component
         }
 
         if ($this->editDivisiId) {
-            Divisi::findOrFail($this->editDivisiId)->update(['nama' => $this->nama_divisi]);
+            Divisi::bukanOwner()->findOrFail($this->editDivisiId)->update(['nama' => $this->nama_divisi]);
         } else {
             Divisi::create(['nama' => $this->nama_divisi]);
         }
@@ -52,7 +52,7 @@ class Struktur extends Component
 
     public function editDivisi(string $id)
     {
-        $divisi = Divisi::findOrFail($id);
+        $divisi = Divisi::bukanOwner()->findOrFail($id);
         $this->editDivisiId = $divisi->id;
         $this->nama_divisi = $divisi->nama;
     }
@@ -88,7 +88,7 @@ class Struktur extends Component
         ]);
 
         // findOrFail lewat model Divisi yang ter-scope: divisi milik perusahaan lain otomatis 404
-        $divisi = Divisi::findOrFail($this->jabatan_divisi_id);
+        $divisi = Divisi::bukanOwner()->findOrFail($this->jabatan_divisi_id);
 
         $duplikat = Jabatan::where('divisi_id', $divisi->id)
             ->where('nama', $this->nama_jabatan)

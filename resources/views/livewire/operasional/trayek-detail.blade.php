@@ -40,8 +40,8 @@
                             <td class="p-2 text-center">{{ $r->no_urut }}</td>
                             <td class="p-2">{{ $r->lokasi }}</td>
                             <td class="p-2 space-x-2">
-                                <button wire:click="editRute({{ $r->id }})" class="text-blue-600">Edit</button>
-                                <button wire:click="deleteRute({{ $r->id }})" wire:confirm="Yakin hapus rute ini?" class="text-red-600">Hapus</button>
+                                <button wire:click="editRute('{{ $r->id }}')" class="text-blue-600">Edit</button>
+                                <button wire:click="deleteRute('{{ $r->id }}')" wire:confirm="Yakin hapus rute ini?" class="text-red-600">Hapus</button>
                             </td>
                         </tr>
                     @empty
@@ -82,7 +82,7 @@
                                                     $tarif = $tarifs[$key] ?? null;
                                                 @endphp
                                                 <button
-                                                    wire:click="openTarifModal({{ $row->id }}, {{ $col->id }})"
+                                                    wire:click="openTarifModal('{{ $row->id }}', '{{ $col->id }}')"
                                                     class="{{ $tarif ? 'text-green-700 font-medium' : 'text-blue-500' }} hover:underline"
                                                 >
                                                     {{ $tarif ? 'Rp ' . number_format($tarif->harga, 0, ',', '.') : 'Set Tarif' }}

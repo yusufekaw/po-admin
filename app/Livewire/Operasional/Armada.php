@@ -12,7 +12,7 @@ class Armada extends Component
 
     public string $kode = '';
     public string $nopol = '';
-    public ?int $editId = null;
+    public ?string $editId = null;
 
     protected function rules(): array
     {
@@ -20,6 +20,13 @@ class Armada extends Component
             'kode' => 'required|string|max:50|unique:armada,kode,' . $this->editId,
             'nopol' => 'required|string|max:20|unique:armada,nopol,' . $this->editId,
         ];
+    }
+
+    protected function duplikat(string $kolom): bool
+    {
+        return ArmadaModel::where($kolom, $this->$kolom)
+            ->when($this->editId, fn ($q) => $q->whereKeyNot($this->editId))
+            ->exists();
     }
 
     public function save()
@@ -35,7 +42,7 @@ class Armada extends Component
         session()->flash('success', 'Armada berhasil disimpan.');
     }
 
-    public function edit(int $id)
+    public function edit(string $id)
     {
         $a = ArmadaModel::findOrFail($id);
         $this->editId = $a->id;
@@ -48,7 +55,7 @@ class Armada extends Component
         $this->reset(['kode', 'nopol', 'editId']);
     }
 
-    public function delete(int $id)
+    public function delete(string $id)
     {
         ArmadaModel::findOrFail($id)->delete();
         session()->flash('success', 'Armada berhasil dihapus.');
