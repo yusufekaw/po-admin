@@ -6,7 +6,7 @@ use Livewire\Component;
 use App\Models\Jadwal;
 use App\Models\Trayek;
 use App\Models\Armada;
-use App\Models\Sdm;
+use App\Models\Sdm as SdmModel;
 use App\Models\Kru;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -287,7 +287,7 @@ public function closeKruModal()
         }
 
         return view('livewire.jadwal.index', [
-            'sdmList' => Sdm::bukanOwner()->orderBy('nama')->get(),
+            'sdmList' => SdmModel::bukanOwner()->orderBy('nama')->get(),
             'jadwals' => $query->orderBy('tanggal')->orderBy('jam')->paginate(15),
             'trayeks' => Trayek::orderBy('layanan')->get(),
             'armadas' => Armada::orderBy('kode')->get(),
